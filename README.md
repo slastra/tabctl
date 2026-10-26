@@ -1,8 +1,8 @@
+# tabctl
 
+Command-line tool to list, switch, close, and open tabs across Firefox, Chrome, and other browsers.
 
 https://github.com/user-attachments/assets/8ee92630-a373-460e-80a2-721d59dc2fa0
-
-# TabCtl
 
 Control browser tabs from the command line using D-Bus IPC.
 
@@ -15,7 +15,13 @@ Control browser tabs from the command line using D-Bus IPC.
 - **Multiple Output Formats** - TSV, JSON, simple
 - **Clean Architecture** - Minimal dependencies, production ready
 
-## Installation
+## Install
+
+### Requirements
+
+- Go 1.24+ (to build from source)
+- D-Bus session bus
+- Browser with native messaging support
 
 ### Arch Linux (AUR)
 
@@ -30,7 +36,7 @@ After installation, set up native messaging:
 tabctl install
 ```
 
-### From Source
+### From source
 
 1. **Build the binaries:**
 ```bash
@@ -66,8 +72,6 @@ them. Remove the extension from the browser itself.
 
 ## Usage
 
-### Basic Commands
-
 ```bash
 # List all tabs from all browsers
 tabctl list
@@ -98,7 +102,7 @@ tabctl open --browser Firefox https://example.com  # when multiple browsers are 
 tabctl status
 ```
 
-### Tab ID Format
+### Tab ID format
 
 Tab IDs are prefixed with the lowercased browser name so multiple
 browsers (e.g. Brave + Helium) stay distinguishable:
@@ -114,26 +118,7 @@ side by side with their own profiles: `bravebeta.999.42`,
 Tab IDs are ephemeral. `list` prints them and `activate`, `navigate` or
 `close` consume them. Do not store them.
 
-### Multiple Browser Profiles
-
-Each browser profile with the extension enabled connects independently, so all
-of their tabs appear together. The first profile to connect uses the plain
-browser name. Each additional profile takes a numbered suffix.
-
-```bash
-$ tabctl list
-chrome.1.234    Inbox (Work Gmail)
-chrome2.5.678   Reddit
-
-tabctl list --browser chrome     # every Chrome profile
-tabctl list --browser chrome2    # just the second one
-```
-
-The suffix follows connection order, so it can change when you restart a
-browser. Do not hardcode a profile suffix in a script. List the tabs and act
-on the result instead.
-
-### Output Formats
+### Output formats
 
 ```bash
 # JSON output
@@ -146,27 +131,11 @@ tabctl list --format simple
 tabctl list --delimiter ","
 ```
 
-### Favicons
+[docs/usage.md](docs/usage.md) covers several profiles of one browser and the
+`favIconUrl` field in JSON output. [docs/troubleshooting.md](docs/troubleshooting.md)
+covers "No browsers found on D-Bus" and other failures.
 
-`--format json` includes `favIconUrl`. This is the icon the browser already
-resolved for the tab. A consumer therefore does not need to guess one from the
-domain or call a third-party icon service.
-
-```json
-{
-  "id": "firefox.1.2",
-  "title": "GitHub",
-  "url": "https://github.com",
-  "favIconUrl": "https://github.com/favicon.ico"
-}
-```
-
-The value is an empty string when the tab has no icon, on browser-internal
-pages, and when the extension is older than 2.2.0. It is usually an `http(s)`
-URL. A page that declares an inline favicon reports a `data:` URI instead, so
-handle both. The `tsv` and `simple` formats are positional and unchanged.
-
-## Related Projects
+## Related projects
 
 Building on tabctl? [COMPATIBILITY.md](COMPATIBILITY.md) lists what stays
 stable across releases (output formats, exit statuses, tab IDs, the D-Bus
@@ -187,13 +156,11 @@ Tools built on tabctl, including tab switchers and launchers:
 - [dms-tabs-launcher](https://github.com/kmf/dms-tabs-launcher). A
   DankMaterialShell plugin that lists and activates tabs, grouped by browser.
 
-## Architecture
+## How it works
 
 ```
 Browser Extension ← Native Messaging → tabctl-mediator ← D-Bus → tabctl CLI
 ```
-
-### Components
 
 - **tabctl** - Command-line interface
 - **tabctl-mediator** - Native messaging host with D-Bus server
@@ -212,79 +179,9 @@ Both sides surface a mismatch so it never fails silently:
   to answer), the extension shows a red **!** badge on its toolbar icon.
   Hover it for the "update the tabctl package" hint.
 
-## Troubleshooting
+[ARCHITECTURE.md](ARCHITECTURE.md) has the full design.
 
-### "No browsers found on D-Bus"
-
-The most common failure: the CLI reached the session bus, but no mediator
-is registered on it. In order of likelihood:
-
-1. **The extension isn't installed or is disabled.** The mediator is
-   launched by the browser through the extension. No extension means no
-   mediator. Install it from the store:
-   - Firefox / Zen: <https://addons.mozilla.org/en-US/firefox/addon/tabctl1/>
-   - Chrome / Chromium / Brave / Brave Origin / Helium: <https://chromewebstore.google.com/detail/tabctl/baomblllgemcgbignhpbipgiofmjdhpn>
-
-   Note: loading the extension as a *temporary add-on* (about:debugging)
-   only lasts until the browser restarts.
-2. **The browser wasn't restarted** after `tabctl install` wrote the
-   native messaging manifest.
-3. **The mediator crashed.** Check its log (see below).
-
-Diagnostics:
-```bash
-# Is a mediator registered on the bus?
-busctl --user list | grep -i tabctl
-
-# Is the mediator process alive?
-pgrep -af tabctl-mediator
-
-# What does the mediator log say?
-tail ~/.local/state/tabctl/mediator-*.log*
-```
-
-A different error, `cannot connect to D-Bus session bus`, means the
-session bus itself is unreachable. Check `DBUS_SESSION_BUS_ADDRESS`.
-
-### Extension Not Connecting
-
-1. Check extension is enabled in browser
-2. Verify native messaging host:
-   ```bash
-   ls ~/.mozilla/native-messaging-hosts/tabctl_mediator.json
-   ls ~/.config/*/NativeMessagingHosts/tabctl_mediator.json
-   ```
-3. Check mediator is running:
-   ```bash
-   ps aux | grep tabctl-mediator
-   ```
-
-### Commands Not Working
-
-1. Check D-Bus registration:
-   ```bash
-   dbus-send --session --print-reply --dest=org.freedesktop.DBus \
-     /org/freedesktop/DBus org.freedesktop.DBus.ListNames | grep TabCtl
-   ```
-
-2. Check logs (one file per browser):
-   ```bash
-   tail -f ~/.local/state/tabctl/mediator-firefox.log
-   ```
-
-   The log is capped at 8MB. Once it passes that, the previous generation
-   is kept alongside it as `mediator-firefox.log.1`, so a startup crash
-   loop that filled the log is still readable there.
-
-## Building from Source
-
-### Requirements
-
-- Go 1.19+
-- D-Bus session bus
-- Browser with native messaging support
-
-### Build
+## Development
 
 ```bash
 make build
@@ -296,16 +193,18 @@ if you have a mediator installed: the native messaging manifest holds an
 absolute path, so a second copy elsewhere means the browser can keep launching
 the old one.
 
-### Test
-
 ```bash
 go test ./...
+make test               # Go tests, race tests and the extension tests
+make test-integration   # end-to-end, needs dbus and python3
+make test-contract      # CLI, D-Bus and wire output against testdata/contract
+make lint
 ```
+
+## Credits
+
+Inspired by [BroTab](https://github.com/balta2ar/brotab), rewritten in Go with a D-Bus architecture and a Manifest v3 Chrome extension.
 
 ## License
 
-MIT - See LICENSE file for details
-
-## Acknowledgments
-
-Inspired by [BroTab](https://github.com/balta2ar/brotab), rewritten in Go with a D-Bus architecture and a Manifest v3 Chrome extension.
+MIT © 2025 Shaun Lastra. See [LICENSE](LICENSE).
