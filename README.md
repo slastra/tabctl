@@ -2,7 +2,11 @@
 
 Command-line tool to list, switch, close, and open tabs across Firefox, Chrome, and other browsers.
 
-https://github.com/user-attachments/assets/8ee92630-a373-460e-80a2-721d59dc2fa0
+
+
+https://github.com/user-attachments/assets/08f7f7db-a63c-4684-a4dd-66592f70d2b1
+
+
 
 Control browser tabs from the command line using D-Bus IPC.
 
