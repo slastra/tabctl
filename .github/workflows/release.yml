@@ -12,9 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Build with the current stable Go, not go.mod's `go` line. That line is
+      # the minimum we support, and setup-go installs it exactly, so the
+      # published binaries would never pick up stdlib security fixes. CI
+      # still tests against the minimum.
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: stable
 
       # Bare binaries keep their historical names. The tarball restores the
       # tabctl-linux-<arch>-<tag>.tar.gz asset that v1.1.x published and v1.2.0
