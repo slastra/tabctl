@@ -96,7 +96,7 @@ func TestClaimName(t *testing.T) {
 	t.Run("three profiles get three distinct names", func(t *testing.T) {
 		bus := &fakeBus{taken: map[string]bool{}}
 		var claimed []string
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			name, err := claimName(bus.requestName, "Chrome")
 			if err != nil {
 				t.Fatalf("claim %d failed: %v", i, err)

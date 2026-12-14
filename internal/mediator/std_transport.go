@@ -94,7 +94,7 @@ func (t *StdTransport) readLoop() {
 }
 
 // Send frames and writes a message to the extension.
-func (t *StdTransport) Send(message interface{}) error {
+func (t *StdTransport) Send(message any) error {
 	jsonData, err := json.Marshal(message)
 	if err != nil {
 		return errors.NewTransportError("failed to marshal message", err)

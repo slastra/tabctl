@@ -6,7 +6,7 @@ import (
 )
 
 func TestNewRequest(t *testing.T) {
-	req := newRequest(7, MethodActivateTab, map[string]interface{}{"tab_id": 123})
+	req := newRequest(7, MethodActivateTab, map[string]any{"tab_id": 123})
 
 	if req.JSONRPC != JSONRPCVersion {
 		t.Errorf("JSONRPC: got %q, want %q", req.JSONRPC, JSONRPCVersion)
@@ -25,7 +25,7 @@ func TestRequestMarshalsJSONRPC(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal failed: %v", err)
 	}
-	var m map[string]interface{}
+	var m map[string]any
 	if err := json.Unmarshal(b, &m); err != nil {
 		t.Fatalf("unmarshal failed: %v", err)
 	}

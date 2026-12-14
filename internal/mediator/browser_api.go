@@ -125,7 +125,7 @@ func (r *BrowserAPI) handleRequest(method string, raw json.RawMessage) {
 }
 
 // sendCommand sends a request and waits for its correlated response.
-func (r *BrowserAPI) sendCommand(method string, params map[string]interface{}) (json.RawMessage, error) {
+func (r *BrowserAPI) sendCommand(method string, params map[string]any) (json.RawMessage, error) {
 	// Version guard: if the extension announced an incompatible protocol,
 	// fail loud rather than let commands misbehave.
 	r.infoMu.RLock()
@@ -187,7 +187,7 @@ func (r *BrowserAPI) ListTabs() ([]TabData, error) {
 
 // CloseTabs closes the tabs with the given browser-assigned numeric IDs.
 func (r *BrowserAPI) CloseTabs(tabIDs []int) error {
-	if _, err := r.sendCommand(MethodCloseTabs, map[string]interface{}{"tab_ids": tabIDs}); err != nil {
+	if _, err := r.sendCommand(MethodCloseTabs, map[string]any{"tab_ids": tabIDs}); err != nil {
 		return fmt.Errorf("failed to communicate with browser extension: %w", err)
 	}
 	return nil
@@ -195,7 +195,7 @@ func (r *BrowserAPI) CloseTabs(tabIDs []int) error {
 
 // ActivateTab activates the tab with the given numeric ID.
 func (r *BrowserAPI) ActivateTab(tabID int, focused bool) error {
-	if _, err := r.sendCommand(MethodActivateTab, map[string]interface{}{"tab_id": tabID, "focused": focused}); err != nil {
+	if _, err := r.sendCommand(MethodActivateTab, map[string]any{"tab_id": tabID, "focused": focused}); err != nil {
 		return fmt.Errorf("failed to communicate with browser extension: %w", err)
 	}
 	return nil
@@ -203,7 +203,7 @@ func (r *BrowserAPI) ActivateTab(tabID int, focused bool) error {
 
 // NavigateTab loads url in the tab with the given numeric ID, in place.
 func (r *BrowserAPI) NavigateTab(tabID int, url string) error {
-	if _, err := r.sendCommand(MethodNavigateTab, map[string]interface{}{"tab_id": tabID, "url": url}); err != nil {
+	if _, err := r.sendCommand(MethodNavigateTab, map[string]any{"tab_id": tabID, "url": url}); err != nil {
 		return fmt.Errorf("failed to communicate with browser extension: %w", err)
 	}
 	return nil
@@ -211,7 +211,7 @@ func (r *BrowserAPI) NavigateTab(tabID int, url string) error {
 
 // OpenURLs opens the given URLs in new tabs and returns their data.
 func (r *BrowserAPI) OpenURLs(urls []string) ([]TabData, error) {
-	raw, err := r.sendCommand(MethodOpenURLs, map[string]interface{}{"urls": urls})
+	raw, err := r.sendCommand(MethodOpenURLs, map[string]any{"urls": urls})
 	if err != nil {
 		return nil, fmt.Errorf("failed to communicate with browser extension: %w", err)
 	}

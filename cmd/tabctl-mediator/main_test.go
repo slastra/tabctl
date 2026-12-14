@@ -104,12 +104,10 @@ func TestOpenLogFileConcurrentRotationKeepsOneGeneration(t *testing.T) {
 	errs := make([]error, mediators)
 	start := make(chan struct{})
 	for i := range mediators {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start
 			files[i], errs[i] = openLogFile(path)
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

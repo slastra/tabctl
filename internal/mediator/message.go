@@ -34,10 +34,10 @@ const (
 
 // Request is a JSON-RPC request sent to the browser extension.
 type Request struct {
-	JSONRPC string                 `json:"jsonrpc"`
-	ID      int                    `json:"id"`
-	Method  string                 `json:"method"`
-	Params  map[string]interface{} `json:"params,omitempty"`
+	JSONRPC string         `json:"jsonrpc"`
+	ID      int            `json:"id"`
+	Method  string         `json:"method"`
+	Params  map[string]any `json:"params,omitempty"`
 }
 
 // Response is a JSON-RPC response received from the browser extension.
@@ -61,7 +61,7 @@ func (e *RPCError) Error() string { return e.Message }
 // failures (JSON-RPC reserves -32000..-32099 for implementation errors).
 const ErrCodeBrowser = -32000
 
-func newRequest(id int, method string, params map[string]interface{}) *Request {
+func newRequest(id int, method string, params map[string]any) *Request {
 	return &Request{JSONRPC: JSONRPCVersion, ID: id, Method: method, Params: params}
 }
 

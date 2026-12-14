@@ -28,8 +28,7 @@ func runListTabs() error {
 
 	// List all tabs (ListAllTabs already contextualizes its error)
 	tabs, err := bm.ListAllTabs()
-	var partial *client.PartialError
-	if errors.As(err, &partial) {
+	if partial, ok := errors.AsType[*client.PartialError](err); ok {
 		// Some browsers answered. Print what they returned and exit 0 as
 		// before; the warning goes to stderr so stdout stays parseable.
 		fmt.Fprintf(os.Stderr, "warning: some browsers did not respond: %v\n", partial)

@@ -357,8 +357,7 @@ func TestListAllTabsPartialFailure(t *testing.T) {
 	bm := &BrowserManager{clients: []api.Client{bad, ok}}
 
 	tabs, err := bm.ListAllTabs()
-	var partial *PartialError
-	if !errors.As(err, &partial) {
+	if _, ok := errors.AsType[*PartialError](err); !ok {
 		t.Fatalf("err = %v, want *PartialError", err)
 	}
 	if !strings.Contains(err.Error(), "chrome2: timed out") {

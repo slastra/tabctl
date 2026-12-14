@@ -59,8 +59,7 @@ func filterBrowserNames(names []string) []string {
 	var browsers []string
 	prefix := ServiceNameBase + "."
 	for _, name := range names {
-		if strings.HasPrefix(name, prefix) {
-			browser := strings.TrimPrefix(name, prefix)
+		if browser, ok := strings.CutPrefix(name, prefix); ok {
 			if browser != "" {
 				browsers = append(browsers, browser)
 			}
@@ -125,8 +124,7 @@ func (c *Client) ListTabsWithIcons(ctx context.Context, browser string) ([]TabIn
 // isUnknownMethod reports whether the peer rejected the call because it does
 // not implement the method, as opposed to failing while running it.
 func isUnknownMethod(err error) bool {
-	var derr dbus.Error
-	if errors.As(err, &derr) {
+	if derr, ok := errors.AsType[dbus.Error](err); ok {
 		return derr.Name == "org.freedesktop.DBus.Error.UnknownMethod" ||
 			derr.Name == "org.freedesktop.DBus.Error.UnknownInterface"
 	}

@@ -15,7 +15,7 @@ type mockTransport struct {
 	responder func(req *Request) json.RawMessage // optional auto-reply
 
 	mu   sync.Mutex
-	sent []interface{}
+	sent []any
 }
 
 func newMockTransport(responder func(*Request) json.RawMessage) *mockTransport {
@@ -26,7 +26,7 @@ func newMockTransport(responder func(*Request) json.RawMessage) *mockTransport {
 	}
 }
 
-func (m *mockTransport) Send(message interface{}) error {
+func (m *mockTransport) Send(message any) error {
 	m.mu.Lock()
 	m.sent = append(m.sent, message)
 	m.mu.Unlock()
@@ -54,7 +54,7 @@ func (m *mockTransport) sentRequests() []*Request {
 	return reqs
 }
 
-func rpcResult(id int, result interface{}) json.RawMessage {
+func rpcResult(id int, result any) json.RawMessage {
 	raw, _ := json.Marshal(result)
 	b, _ := json.Marshal(Response{JSONRPC: JSONRPCVersion, ID: id, Result: raw})
 	return b
@@ -66,7 +66,7 @@ func rpcError(id int, msg string) json.RawMessage {
 }
 
 // echoResult replies to each request with the given result.
-func echoResult(result interface{}) func(*Request) json.RawMessage {
+func echoResult(result any) func(*Request) json.RawMessage {
 	return func(req *Request) json.RawMessage { return rpcResult(req.ID, result) }
 }
 
@@ -198,7 +198,7 @@ func TestHelloHandshake(t *testing.T) {
 
 	hello, _ := json.Marshal(Request{
 		JSONRPC: JSONRPCVersion, ID: 1, Method: MethodHello,
-		Params: map[string]interface{}{"extensionVersion": "2.0.0", "protocolVersion": ProtocolVersion},
+		Params: map[string]any{"extensionVersion": "2.0.0", "protocolVersion": ProtocolVersion},
 	})
 	mock.inChan <- hello
 
@@ -255,7 +255,7 @@ func TestVersionGuard(t *testing.T) {
 
 	hello, _ := json.Marshal(Request{
 		JSONRPC: JSONRPCVersion, ID: 1, Method: MethodHello,
-		Params: map[string]interface{}{"extensionVersion": "99.0.0", "protocolVersion": ProtocolVersion + 1},
+		Params: map[string]any{"extensionVersion": "99.0.0", "protocolVersion": ProtocolVersion + 1},
 	})
 	mock.inChan <- hello
 

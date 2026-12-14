@@ -111,12 +111,10 @@ func (bm *BrowserManager) ListAllTabs() ([]types.Tab, error) {
 	results := make([]result, len(bm.clients))
 	var wg sync.WaitGroup
 	for i, client := range bm.clients {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			tabs, err := client.ListTabs()
 			results[i] = result{tabs, err}
-		}()
+		})
 	}
 	wg.Wait()
 

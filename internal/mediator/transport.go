@@ -12,7 +12,7 @@ const MaxMessageSize = 10 * 1024 * 1024
 // interpretation (requests vs responses) belong to the caller.
 type Transport interface {
 	// Send frames and writes a message to the extension.
-	Send(message interface{}) error
+	Send(message any) error
 	// Incoming delivers each decoded message as it arrives. Closed on
 	// disconnect.
 	Incoming() <-chan json.RawMessage
